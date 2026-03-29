@@ -11,6 +11,10 @@ import { Server, Socket } from 'socket.io';
 import { Logger } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 
+interface AuthenticatedSocket extends Socket {
+  userId: string;
+}
+
 /**
  * WebSocket 通知网关
  * 使用 Socket.IO 实现实时通信
@@ -41,7 +45,7 @@ export class NotificationGateway
    * 从 handshake 的 auth.token 或 query.token 中提取 JWT 并验证
    * @param client Socket.IO 客户端连接
    */
-  async handleConnection(client: Socket) {
+  async handleConnection(client: AuthenticatedSocket) {
     try {
       // 尝试从 handshake.auth.token 或 handshake.query.token 获取 JWT
       const token =
@@ -49,24 +53,26 @@ export class NotificationGateway
         (client.handshake.query?.token as string);
 
       if (!token) {
-        this.logger.warn(
-          `客户端连接缺少 Token，断开连接: ${client.id}`,
-        );
+        this.logger.warn(`客户端连接缺少 Token，断开连接: ${client.id}`);
         client.disconnect(true);
         return;
       }
 
       // 验证 JWT Token
-      const payload = await this.jwtService.verifyAsync(token, {
-        secret: process.env.JWT_ACCESS_SECRET || 'default-access-secret-change-me',
-      });
+      const payload = await this.jwtService.verifyAsync<{ sub: string }>(
+        token,
+        {
+          secret:
+            process.env.JWT_ACCESS_SECRET || 'default-access-secret-change-me',
+        },
+      );
 
       // 将用户信息附加到 Socket 对象上
       const userId = payload.sub;
-      (client as any).userId = userId;
+      client.userId = userId;
 
       // 将 Socket 加入用户专属房间
-      client.join(`user:${userId}`);
+      void client.join(`user:${userId}`);
 
       // 维护用户连接映射
       if (!this.userSockets.has(userId)) {
@@ -74,12 +80,10 @@ export class NotificationGateway
       }
       this.userSockets.get(userId)!.add(client.id);
 
-      this.logger.log(
-        `用户 ${userId} 已连接，SocketID: ${client.id}`,
-      );
+      this.logger.log(`用户 ${userId} 已连接，SocketID: ${client.id}`);
     } catch (error) {
       this.logger.warn(
-        `JWT 验证失败，断开连接: ${client.id} - ${error.message}`,
+        `JWT 验证失败，断开连接: ${client.id} - ${error instanceof Error ? error.message : String(error)}`,
       );
       client.disconnect(true);
     }
@@ -90,8 +94,8 @@ export class NotificationGateway
    * 清理用户连接映射
    * @param client Socket.IO 客户端连接
    */
-  handleDisconnect(client: Socket) {
-    const userId = (client as any).userId;
+  handleDisconnect(client: AuthenticatedSocket) {
+    const userId = client.userId;
 
     if (userId) {
       // 从映射中移除该 Socket
@@ -103,9 +107,7 @@ export class NotificationGateway
           this.userSockets.delete(userId);
         }
       }
-      this.logger.log(
-        `用户 ${userId} 已断开连接，SocketID: ${client.id}`,
-      );
+      this.logger.log(`用户 ${userId} 已断开连接，SocketID: ${client.id}`);
     }
   }
 
@@ -117,12 +119,10 @@ export class NotificationGateway
   @SubscribeMessage('join_room')
   handleJoinRoom(
     @MessageBody() data: { room: string },
-    @ConnectedSocket() client: Socket,
+    @ConnectedSocket() client: AuthenticatedSocket,
   ) {
-    client.join(data.room);
-    this.logger.log(
-      `用户 ${(client as any).userId} 加入房间: ${data.room}`,
-    );
+    void client.join(data.room);
+    this.logger.log(`用户 ${client.userId} 加入房间: ${data.room}`);
     return { event: 'join_room', status: 'ok', room: data.room };
   }
 
@@ -134,12 +134,10 @@ export class NotificationGateway
   @SubscribeMessage('leave_room')
   handleLeaveRoom(
     @MessageBody() data: { room: string },
-    @ConnectedSocket() client: Socket,
+    @ConnectedSocket() client: AuthenticatedSocket,
   ) {
-    client.leave(data.room);
-    this.logger.log(
-      `用户 ${(client as any).userId} 离开房间: ${data.room}`,
-    );
+    void client.leave(data.room);
+    this.logger.log(`用户 ${client.userId} 离开房间: ${data.room}`);
     return { event: 'leave_room', status: 'ok', room: data.room };
   }
 
@@ -149,7 +147,7 @@ export class NotificationGateway
    * @param event 事件名称
    * @param data 推送数据
    */
-  sendToUser(userId: string, event: string, data: any) {
+  sendToUser(userId: string, event: string, data: unknown) {
     this.server.to(`user:${userId}`).emit(event, data);
     this.logger.log(`向用户 ${userId} 推送事件: ${event}`);
   }
@@ -160,7 +158,7 @@ export class NotificationGateway
    * @param event 事件名称
    * @param data 推送数据
    */
-  sendToRoom(room: string, event: string, data: any) {
+  sendToRoom(room: string, event: string, data: unknown) {
     this.server.to(room).emit(event, data);
     this.logger.log(`向房间 ${room} 推送事件: ${event}`);
   }
@@ -170,7 +168,7 @@ export class NotificationGateway
    * @param event 事件名称
    * @param data 推送数据
    */
-  sendToAll(event: string, data: any) {
+  sendToAll(event: string, data: unknown) {
     this.server.emit(event, data);
     this.logger.log(`全局广播事件: ${event}`);
   }

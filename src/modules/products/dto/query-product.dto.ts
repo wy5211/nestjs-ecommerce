@@ -1,7 +1,13 @@
-import { IsOptional, IsString, IsBoolean, IsNumber, Min } from 'class-validator';
+import {
+  IsOptional,
+  IsString,
+  IsBoolean,
+  IsNumber,
+  Min,
+} from 'class-validator';
 import { ApiPropertyOptional } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
-import { PaginationDto, SortOrder } from '../../../common/dto/pagination.dto.js';
+import { PaginationDto } from '../../../common/dto/pagination.dto.js';
 
 /**
  * 商品查询 DTO

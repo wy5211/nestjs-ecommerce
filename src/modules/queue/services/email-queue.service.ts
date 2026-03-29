@@ -8,9 +8,7 @@ import { Queue } from 'bullmq';
  */
 @Injectable()
 export class EmailQueueService {
-  constructor(
-    @InjectQueue('email') private readonly emailQueue: Queue,
-  ) {}
+  constructor(@InjectQueue('email') private readonly emailQueue: Queue) {}
 
   /**
    * 添加欢迎邮件任务

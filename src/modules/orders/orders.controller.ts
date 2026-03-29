@@ -42,10 +42,7 @@ export class OrdersController {
    */
   @Post()
   @ApiOperation({ summary: '创建订单' })
-  create(
-    @CurrentUser('id') userId: string,
-    @Body() dto: CreateOrderDto,
-  ) {
+  create(@CurrentUser('id') userId: string, @Body() dto: CreateOrderDto) {
     return this.ordersService.create(userId, dto);
   }
 
@@ -68,10 +65,7 @@ export class OrdersController {
    */
   @Get('my')
   @ApiOperation({ summary: '我的订单列表' })
-  findByUser(
-    @CurrentUser('id') userId: string,
-    @Query() query: QueryOrderDto,
-  ) {
+  findByUser(@CurrentUser('id') userId: string, @Query() query: QueryOrderDto) {
     return this.ordersService.findByUser(userId, query);
   }
 
@@ -185,10 +179,7 @@ export class OrdersController {
   @Post(':id/deliver')
   @ApiOperation({ summary: '确认收货（用户）' })
   @ApiParam({ name: 'id', description: '订单 ID' })
-  deliver(
-    @Param('id') id: string,
-    @CurrentUser('id') userId: string,
-  ) {
+  deliver(@Param('id') id: string, @CurrentUser('id') userId: string) {
     return this.ordersService.deliver(id, userId);
   }
 }

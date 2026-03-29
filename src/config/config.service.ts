@@ -98,7 +98,10 @@ export class ConfigService {
    * 获取 Redis 密码
    */
   get redisPassword(): string | undefined {
-    return this.configService.get<string | undefined>('redis.password', undefined);
+    return this.configService.get<string | undefined>(
+      'redis.password',
+      undefined,
+    );
   }
 
   /**

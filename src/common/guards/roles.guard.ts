@@ -1,6 +1,12 @@
-import { Injectable, CanActivate, ExecutionContext, ForbiddenException } from '@nestjs/common';
+import {
+  Injectable,
+  CanActivate,
+  ExecutionContext,
+  ForbiddenException,
+} from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 import { ROLES_KEY } from '../decorators/roles.decorator';
+import { JwtPayload } from '../interfaces/jwt-payload.interface.js';
 
 /**
  * 角色守卫
@@ -38,7 +44,11 @@ export class RolesGuard implements CanActivate {
     }
 
     // 从 request.user 中获取用户信息
-    const { user } = context.switchToHttp().getRequest();
+    /* eslint-disable @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-unsafe-member-access */
+    const user: JwtPayload | undefined = context
+      .switchToHttp()
+      .getRequest().user;
+    /* eslint-enable @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-unsafe-member-access */
 
     if (!user) {
       throw new ForbiddenException('用户未认证');

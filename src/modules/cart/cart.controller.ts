@@ -8,7 +8,12 @@ import {
   Param,
   UseGuards,
 } from '@nestjs/common';
-import { ApiTags, ApiOperation, ApiBearerAuth, ApiParam } from '@nestjs/swagger';
+import {
+  ApiTags,
+  ApiOperation,
+  ApiBearerAuth,
+  ApiParam,
+} from '@nestjs/swagger';
 import { CartService } from './cart.service';
 import { AddCartItemDto } from './dto/add-cart-item.dto';
 import { UpdateCartItemDto } from './dto/update-cart-item.dto';
@@ -55,10 +60,7 @@ export class CartController {
    */
   @Post('items')
   @ApiOperation({ summary: '添加商品到购物车' })
-  addItem(
-    @CurrentUser('id') userId: string,
-    @Body() dto: AddCartItemDto,
-  ) {
+  addItem(@CurrentUser('id') userId: string, @Body() dto: AddCartItemDto) {
     return this.cartService.addItem(userId, dto);
   }
 
@@ -86,10 +88,7 @@ export class CartController {
   @Delete('items/:id')
   @ApiOperation({ summary: '移除购物车商品' })
   @ApiParam({ name: 'id', description: '购物车项 ID' })
-  removeItem(
-    @Param('id') id: string,
-    @CurrentUser('id') userId: string,
-  ) {
+  removeItem(@Param('id') id: string, @CurrentUser('id') userId: string) {
     return this.cartService.removeItem(id, userId);
   }
 

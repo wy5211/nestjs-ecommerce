@@ -76,10 +76,9 @@ export class OrderCancelProcessor extends WorkerHost {
         );
       }
     } catch (error) {
-      this.logger.error(
-        `订单超时取消处理失败: ${orderId} - ${error.message}`,
-        error.stack,
-      );
+      const message = error instanceof Error ? error.message : String(error);
+      const stack = error instanceof Error ? error.stack : undefined;
+      this.logger.error(`订单超时取消处理失败: ${orderId} - ${message}`, stack);
       throw error;
     }
   }

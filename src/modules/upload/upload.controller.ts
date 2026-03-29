@@ -102,10 +102,7 @@ export class UploadController {
    */
   @Delete(':id')
   @HttpCode(HttpStatus.OK)
-  async deleteFile(
-    @Param('id') id: string,
-    @CurrentUser('id') userId: string,
-  ) {
+  async deleteFile(@Param('id') id: string, @CurrentUser('id') userId: string) {
     return this.uploadService.deleteFile(id, userId);
   }
 
@@ -150,7 +147,8 @@ export class UploadController {
   async uploadChunk(
     @UploadedFile() file: Express.Multer.File,
     @Body() body: UploadChunkDto,
-    @CurrentUser('id') userId?: string,
+
+    @CurrentUser('id') _userId?: string,
   ) {
     if (!file) {
       throw new BadRequestException('请选择要上传的分片文件');

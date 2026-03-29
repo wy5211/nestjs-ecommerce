@@ -21,10 +21,10 @@ export class EmailProcessor extends WorkerHost {
    * 处理邮件发送任务
    * @param job 队列任务对象，包含任务数据
    */
-  async process(job: Job<any, any, string>): Promise<void> {
-    this.logger.log(
-      `开始处理邮件任务 [${job.name}]，任务ID: ${job.id}`,
-    );
+  async process(
+    job: Job<Record<string, unknown>, void, string>,
+  ): Promise<void> {
+    this.logger.log(`开始处理邮件任务 [${job.name}]，任务ID: ${job.id}`);
 
     try {
       switch (job.name) {
@@ -41,14 +41,11 @@ export class EmailProcessor extends WorkerHost {
           this.logger.warn(`未知的邮件任务类型: ${job.name}`);
       }
 
-      this.logger.log(
-        `邮件任务 [${job.name}] 处理完成，任务ID: ${job.id}`,
-      );
+      this.logger.log(`邮件任务 [${job.name}] 处理完成，任务ID: ${job.id}`);
     } catch (error) {
-      this.logger.error(
-        `邮件任务 [${job.name}] 处理失败: ${error.message}`,
-        error.stack,
-      );
+      const message = error instanceof Error ? error.message : String(error);
+      const stack = error instanceof Error ? error.stack : undefined;
+      this.logger.error(`邮件任务 [${job.name}] 处理失败: ${message}`, stack);
       // 抛出异常以触发重试机制
       throw error;
     }
@@ -61,7 +58,9 @@ export class EmailProcessor extends WorkerHost {
   private async sendWelcomeEmail(data: { email: string; name: string }) {
     // 模拟邮件发送延迟
     await this.simulateSend();
-    this.logger.log(`[模拟] 欢迎邮件已发送至: ${data.email}, 用户: ${data.name}`);
+    this.logger.log(
+      `[模拟] 欢迎邮件已发送至: ${data.email}, 用户: ${data.name}`,
+    );
   }
 
   /**

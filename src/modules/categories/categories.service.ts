@@ -72,7 +72,7 @@ export class CategoriesService {
    */
   async findOne(idOrSlug: string) {
     // 先尝试按 ID 查找
-    let category = await this.prisma.category.findFirst({
+    const category = await this.prisma.category.findFirst({
       where: {
         OR: [{ id: idOrSlug }, { slug: idOrSlug }],
         deletedAt: null,
@@ -170,7 +170,7 @@ export class CategoriesService {
     });
 
     // 构建树形结构
-    const categoryMap = new Map();
+    const categoryMap = new Map<string, any>();
     const tree: any[] = [];
 
     // 第一遍：创建所有节点的映射
@@ -183,14 +183,17 @@ export class CategoriesService {
 
     // 第二遍：构建父子关系
     allCategories.forEach((category) => {
+      // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
       const node = categoryMap.get(category.id);
       if (category.parentId && categoryMap.has(category.parentId)) {
+        // eslint-disable-next-line @typescript-eslint/no-unsafe-call, @typescript-eslint/no-unsafe-member-access
         categoryMap.get(category.parentId).children.push(node);
       } else {
         tree.push(node);
       }
     });
 
+    // eslint-disable-next-line @typescript-eslint/no-unsafe-return
     return tree;
   }
 }

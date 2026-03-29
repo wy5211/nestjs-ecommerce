@@ -24,7 +24,7 @@ import { UsersModule } from '../users/users.module';
       useFactory: (configService: ConfigService) => ({
         secret: configService.get<string>('jwt.accessSecret'),
         signOptions: {
-          expiresIn: configService.get<string>('jwt.accessExpiration', '15m') as any,
+          expiresIn: configService.get<string>('jwt.accessExpiration', '15m'),
         },
       }),
     }),

@@ -34,7 +34,10 @@ const UUID_REGEX =
  findOne(@Param('id', new ParseUuidPipe({ optional: true })) id?: string) { ... }
  */
 @Injectable()
-export class ParseUuidPipe implements PipeTransform<string, string | undefined> {
+export class ParseUuidPipe implements PipeTransform<
+  string,
+  string | undefined
+> {
   /** 是否为可选参数 */
   private readonly optional: boolean;
 
@@ -43,12 +46,16 @@ export class ParseUuidPipe implements PipeTransform<string, string | undefined> 
 
   constructor(options?: { optional?: boolean; errorMessage?: string }) {
     this.optional = options?.optional ?? false;
-    this.errorMessage = options?.errorMessage ?? 'ID 格式无效，必须为有效的 UUID';
+    this.errorMessage =
+      options?.errorMessage ?? 'ID 格式无效，必须为有效的 UUID';
   }
 
-  transform(value: string, metadata: ArgumentMetadata): string | undefined {
+  transform(value: string, _metadata: ArgumentMetadata): string | undefined {
     // 可选参数且值为空，直接返回 undefined
-    if (this.optional && (value === undefined || value === null || value === '')) {
+    if (
+      this.optional &&
+      (value === undefined || value === null || value === '')
+    ) {
       return undefined;
     }
 

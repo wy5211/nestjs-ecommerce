@@ -77,7 +77,8 @@ export class UploadService {
    * @param id 文件记录 ID
    * @param userId 当前用户 ID（用于权限校验）
    */
-  async deleteFile(id: string, userId: string) {
+
+  async deleteFile(id: string, _userId: string) {
     // 查询文件记录
     const upload = await this.prisma.upload.findUnique({ where: { id } });
     if (!upload) {

@@ -1,4 +1,5 @@
 import { createParamDecorator, ExecutionContext } from '@nestjs/common';
+import { JwtPayload } from '../interfaces/jwt-payload.interface.js';
 
 /**
  * @CurrentUser() 参数装饰器
@@ -25,13 +26,13 @@ import { createParamDecorator, ExecutionContext } from '@nestjs/common';
  * }
  */
 export const CurrentUser = createParamDecorator(
-  (data: string | undefined, ctx: ExecutionContext) => {
-    const request = ctx.switchToHttp().getRequest();
-    const user = request.user;
+  (data: string | undefined, ctx: ExecutionContext): JwtPayload | undefined => {
+    // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-unsafe-member-access
+    const user: JwtPayload | undefined = ctx.switchToHttp().getRequest().user;
 
     // 如果传入了属性名，返回用户对象的特定字段
     if (data) {
-      return user?.[data];
+      return user?.[data as keyof JwtPayload];
     }
 
     // 否则返回完整的用户对象

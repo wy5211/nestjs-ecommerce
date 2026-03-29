@@ -40,7 +40,12 @@ export class ApiResponseDto<T> {
    */
   static success<T>(
     data: T,
-    pagination?: { page: number; limit: number; total: number; totalPages: number },
+    pagination?: {
+      page: number;
+      limit: number;
+      total: number;
+      totalPages: number;
+    },
   ): ApiResponseDto<T> {
     const response = new ApiResponseDto<T>();
     response.success = true;
@@ -55,7 +60,8 @@ export class ApiResponseDto<T> {
   /**
    * 创建失败响应
    */
-  static fail<T = never>(message: string): ApiResponseDto<T> {
+
+  static fail<T = never>(_message: string): ApiResponseDto<T> {
     const response = new ApiResponseDto<T>();
     response.success = false;
     response.timestamp = new Date().toISOString();

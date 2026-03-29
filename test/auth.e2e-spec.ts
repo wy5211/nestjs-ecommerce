@@ -5,7 +5,8 @@ import { AppModule } from './../src/app.module.js';
 
 describe('Auth (e2e)', () => {
   let app: INestApplication;
-  let accessToken: string;
+  // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
+  const req = () => request(app.getHttpServer());
 
   beforeAll(async () => {
     const moduleFixture: TestingModule = await Test.createTestingModule({
@@ -38,7 +39,7 @@ describe('Auth (e2e)', () => {
 
   describe('POST /api/v1/auth/register', () => {
     it('should register a new user', () => {
-      return request(app.getHttpServer())
+      return req()
         .post('/api/v1/auth/register')
         .send({
           email: `test-${Date.now()}@example.com`,
@@ -49,7 +50,7 @@ describe('Auth (e2e)', () => {
     });
 
     it('should fail with invalid email', () => {
-      return request(app.getHttpServer())
+      return req()
         .post('/api/v1/auth/register')
         .send({
           email: 'invalid-email',
@@ -60,7 +61,7 @@ describe('Auth (e2e)', () => {
     });
 
     it('should fail with short password', () => {
-      return request(app.getHttpServer())
+      return req()
         .post('/api/v1/auth/register')
         .send({
           email: `test-${Date.now()}@example.com`,
@@ -76,16 +77,14 @@ describe('Auth (e2e)', () => {
       const email = `login-test-${Date.now()}@example.com`;
 
       // Register first
-      await request(app.getHttpServer())
-        .post('/api/v1/auth/register')
-        .send({
-          email,
-          password: 'Test1234!',
-          name: 'Login Test User',
-        });
+      await req().post('/api/v1/auth/register').send({
+        email,
+        password: 'Test1234!',
+        name: 'Login Test User',
+      });
 
       // Then login
-      const response = await request(app.getHttpServer())
+      const response = await req()
         .post('/api/v1/auth/login')
         .send({
           email,
@@ -95,11 +94,10 @@ describe('Auth (e2e)', () => {
 
       expect(response.body).toHaveProperty('accessToken');
       expect(response.body).toHaveProperty('refreshToken');
-      accessToken = response.body.accessToken;
     });
 
     it('should fail with wrong password', () => {
-      return request(app.getHttpServer())
+      return req()
         .post('/api/v1/auth/login')
         .send({
           email: 'nonexistent@example.com',
@@ -114,24 +112,21 @@ describe('Auth (e2e)', () => {
       const email = `me-test-${Date.now()}@example.com`;
 
       // Register and login
-      await request(app.getHttpServer())
-        .post('/api/v1/auth/register')
-        .send({
-          email,
-          password: 'Test1234!',
-          name: 'Me Test User',
-        });
+      await req().post('/api/v1/auth/register').send({
+        email,
+        password: 'Test1234!',
+        name: 'Me Test User',
+      });
 
-      const loginResponse = await request(app.getHttpServer())
-        .post('/api/v1/auth/login')
-        .send({
-          email,
-          password: 'Test1234!',
-        });
+      const loginResponse = await req().post('/api/v1/auth/login').send({
+        email,
+        password: 'Test1234!',
+      });
 
-      const token = loginResponse.body.accessToken;
+      const token = (loginResponse.body as Record<string, unknown>)
+        .accessToken as string;
 
-      const response = await request(app.getHttpServer())
+      const response = await req()
         .get('/api/v1/auth/me')
         .set('Authorization', `Bearer ${token}`)
         .expect(200);
@@ -140,9 +135,7 @@ describe('Auth (e2e)', () => {
     });
 
     it('should fail without authentication', () => {
-      return request(app.getHttpServer())
-        .get('/api/v1/auth/me')
-        .expect(401);
+      return req().get('/api/v1/auth/me').expect(401);
     });
   });
 
@@ -151,24 +144,21 @@ describe('Auth (e2e)', () => {
       const email = `logout-test-${Date.now()}@example.com`;
 
       // Register and login
-      await request(app.getHttpServer())
-        .post('/api/v1/auth/register')
-        .send({
-          email,
-          password: 'Test1234!',
-          name: 'Logout Test User',
-        });
+      await req().post('/api/v1/auth/register').send({
+        email,
+        password: 'Test1234!',
+        name: 'Logout Test User',
+      });
 
-      const loginResponse = await request(app.getHttpServer())
-        .post('/api/v1/auth/login')
-        .send({
-          email,
-          password: 'Test1234!',
-        });
+      const loginResponse = await req().post('/api/v1/auth/login').send({
+        email,
+        password: 'Test1234!',
+      });
 
-      const token = loginResponse.body.accessToken;
+      const token = (loginResponse.body as Record<string, unknown>)
+        .accessToken as string;
 
-      await request(app.getHttpServer())
+      await req()
         .post('/api/v1/auth/logout')
         .set('Authorization', `Bearer ${token}`)
         .expect(200);

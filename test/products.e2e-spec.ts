@@ -6,6 +6,8 @@ import { AppModule } from './../src/app.module.js';
 describe('Products (e2e)', () => {
   let app: INestApplication;
   let accessToken: string;
+  // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
+  const req = () => request(app.getHttpServer());
 
   beforeAll(async () => {
     const moduleFixture: TestingModule = await Test.createTestingModule({
@@ -38,15 +40,11 @@ describe('Products (e2e)', () => {
 
   describe('GET /api/v1/products', () => {
     it('should return a list of products', () => {
-      return request(app.getHttpServer())
-        .get('/api/v1/products')
-        .expect(200);
+      return req().get('/api/v1/products').expect(200);
     });
 
     it('should support pagination', () => {
-      return request(app.getHttpServer())
-        .get('/api/v1/products?page=1&limit=10')
-        .expect(200);
+      return req().get('/api/v1/products?page=1&limit=10').expect(200);
     });
   });
 
@@ -55,27 +53,24 @@ describe('Products (e2e)', () => {
       // Register a user and login to get access token
       const email = `products-test-${Date.now()}@example.com`;
 
-      await request(app.getHttpServer())
-        .post('/api/v1/auth/register')
-        .send({
-          email,
-          password: 'Test1234!',
-          name: 'Products Test User',
-        });
+      await req().post('/api/v1/auth/register').send({
+        email,
+        password: 'Test1234!',
+        name: 'Products Test User',
+      });
 
-      const loginResponse = await request(app.getHttpServer())
-        .post('/api/v1/auth/login')
-        .send({
-          email,
-          password: 'Test1234!',
-        });
+      const loginResponse = await req().post('/api/v1/auth/login').send({
+        email,
+        password: 'Test1234!',
+      });
 
-      accessToken = loginResponse.body.accessToken;
+      accessToken = (loginResponse.body as Record<string, unknown>)
+        .accessToken as string;
     });
 
     it('should create a product when authenticated', async () => {
       // First create a category
-      const categoryResponse = await request(app.getHttpServer())
+      const categoryResponse = await req()
         .post('/api/v1/categories')
         .set('Authorization', `Bearer ${accessToken}`)
         .send({
@@ -84,9 +79,10 @@ describe('Products (e2e)', () => {
           description: 'A test category',
         });
 
-      const categoryId = categoryResponse.body.id;
+      const categoryId = (categoryResponse.body as Record<string, unknown>)
+        .id as string;
 
-      await request(app.getHttpServer())
+      await req()
         .post('/api/v1/products')
         .set('Authorization', `Bearer ${accessToken}`)
         .send({
@@ -100,7 +96,7 @@ describe('Products (e2e)', () => {
     });
 
     it('should fail without authentication', () => {
-      return request(app.getHttpServer())
+      return req()
         .post('/api/v1/products')
         .send({
           name: 'Unauthorized Product',
@@ -111,7 +107,7 @@ describe('Products (e2e)', () => {
     });
 
     it('should fail with invalid data', () => {
-      return request(app.getHttpServer())
+      return req()
         .post('/api/v1/products')
         .set('Authorization', `Bearer ${accessToken}`)
         .send({

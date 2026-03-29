@@ -8,9 +8,7 @@ import { Queue } from 'bullmq';
  */
 @Injectable()
 export class ImageQueueService {
-  constructor(
-    @InjectQueue('image') private readonly imageQueue: Queue,
-  ) {}
+  constructor(@InjectQueue('image') private readonly imageQueue: Queue) {}
 
   /**
    * 添加图片处理任务

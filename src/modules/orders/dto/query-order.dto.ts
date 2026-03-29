@@ -18,7 +18,10 @@ export class QueryOrderDto extends PaginationDto {
   @IsEnum(OrderStatus, { message: '无效的订单状态' })
   status?: OrderStatus;
 
-  @ApiPropertyOptional({ description: '订单编号（模糊搜索）', example: 'ORD20240101' })
+  @ApiPropertyOptional({
+    description: '订单编号（模糊搜索）',
+    example: 'ORD20240101',
+  })
   @IsOptional()
   @IsString({ message: '订单编号必须为字符串' })
   orderNo?: string;

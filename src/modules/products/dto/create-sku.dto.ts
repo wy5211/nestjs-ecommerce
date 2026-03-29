@@ -1,4 +1,4 @@
-import { IsString, IsNumber, IsOptional, Min, ValidateNested } from 'class-validator';
+import { IsString, IsNumber, IsOptional, Min } from 'class-validator';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
 
@@ -32,7 +32,9 @@ export class CreateSkuDto {
   @IsString({ message: '图片必须为字符串' })
   image?: string;
 
-  @ApiPropertyOptional({ description: '规格属性，如 {"color":"红色","size":"XL"}' })
+  @ApiPropertyOptional({
+    description: '规格属性，如 {"color":"红色","size":"XL"}',
+  })
   @IsOptional()
   attrs?: Record<string, any>;
 }

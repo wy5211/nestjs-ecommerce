@@ -15,6 +15,7 @@ async function bootstrap() {
 
   // 安全相关
   app.use(helmet());
+  // eslint-disable-next-line @typescript-eslint/no-unsafe-call
   app.use(compression());
 
   // 全局前缀
@@ -76,4 +77,4 @@ async function bootstrap() {
   console.log(`Application is running on: http://localhost:${port}`);
   console.log(`Swagger docs: http://localhost:${port}/api-docs`);
 }
-bootstrap();
+void bootstrap();

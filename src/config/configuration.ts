@@ -33,8 +33,10 @@ export default () => ({
   // 文件上传配置
   upload: {
     maxSize: parseInt(process.env.UPLOAD_MAX_SIZE || '5242880', 10), // 默认 5MB
-    allowedMimeTypes: (process.env.UPLOAD_ALLOWED_TYPES ||
-      'image/jpeg,image/png,image/gif,image/webp').split(','),
+    allowedMimeTypes: (
+      process.env.UPLOAD_ALLOWED_TYPES ||
+      'image/jpeg,image/png,image/gif,image/webp'
+    ).split(','),
   },
 
   // 分页默认值

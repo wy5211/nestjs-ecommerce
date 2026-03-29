@@ -346,7 +346,11 @@ export class OrdersService {
    * @param operatorId 操作人 ID
    * @returns 更新后的订单
    */
-  async updateStatus(id: string, dto: UpdateOrderStatusDto, operatorId: string) {
+  async updateStatus(
+    id: string,
+    dto: UpdateOrderStatusDto,
+    operatorId: string,
+  ) {
     const { status: newStatus, remark } = dto;
 
     // 查询当前订单
@@ -447,7 +451,9 @@ export class OrdersService {
 
     // 只有待支付状态可以取消
     if (order.status !== OrderStatus.PENDING) {
-      throw new BadRequestException(`当前订单状态「${order.status}」不允许取消，只有待支付订单可以取消`);
+      throw new BadRequestException(
+        `当前订单状态「${order.status}」不允许取消，只有待支付订单可以取消`,
+      );
     }
 
     return this.prisma.$transaction(async (tx) => {
@@ -498,7 +504,11 @@ export class OrdersService {
    * @param paymentMethod 支付方式
    * @returns 更新后的订单
    */
-  async pay(id: string, userId: string, paymentMethod: PaymentMethod = PaymentMethod.ALIPAY) {
+  async pay(
+    id: string,
+    userId: string,
+    paymentMethod: PaymentMethod = PaymentMethod.ALIPAY,
+  ) {
     const order = await this.prisma.order.findUnique({
       where: { id },
       include: { items: true },
@@ -514,7 +524,9 @@ export class OrdersService {
 
     // 只有待支付状态可以支付
     if (order.status !== OrderStatus.PENDING) {
-      throw new BadRequestException(`当前订单状态「${order.status}」不允许支付`);
+      throw new BadRequestException(
+        `当前订单状态「${order.status}」不允许支付`,
+      );
     }
 
     return this.prisma.$transaction(async (tx) => {
@@ -587,7 +599,9 @@ export class OrdersService {
 
     // 只有已支付状态可以发货
     if (order.status !== OrderStatus.PAID) {
-      throw new BadRequestException(`当前订单状态「${order.status}」不允许发货，只有已支付订单可以发货`);
+      throw new BadRequestException(
+        `当前订单状态「${order.status}」不允许发货，只有已支付订单可以发货`,
+      );
     }
 
     const updatedOrder = await this.prisma.order.update({
@@ -603,7 +617,9 @@ export class OrdersService {
             fromStatus: OrderStatus.PAID,
             toStatus: OrderStatus.SHIPPED,
             operatorId,
-            remark: adminRemark || `已发货，物流公司: ${shippingCompany}，物流单号: ${shippingNo}`,
+            remark:
+              adminRemark ||
+              `已发货，物流公司: ${shippingCompany}，物流单号: ${shippingNo}`,
           },
         },
       },

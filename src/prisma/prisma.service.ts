@@ -1,4 +1,9 @@
-import { Injectable, Logger, OnModuleDestroy, OnModuleInit } from '@nestjs/common';
+import {
+  Injectable,
+  Logger,
+  OnModuleDestroy,
+  OnModuleInit,
+} from '@nestjs/common';
 import { PrismaClient } from '@prisma/client';
 
 /**
@@ -43,10 +48,14 @@ export class PrismaService
 
       // 开发环境下打印慢查询日志
       if (process.env.NODE_ENV === 'development') {
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        // eslint-disable-next-line @typescript-eslint/no-unsafe-call, @typescript-eslint/no-unsafe-member-access
         (this as any).$on('query', (e: any) => {
+          // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
           if (e.duration > 100) {
-            this.logger.warn(`慢查询 (${e.duration}ms): ${e.query}`);
+            this.logger.warn(
+              // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
+              `慢查询 (${e.duration}ms): ${e.query}`,
+            );
           }
         });
       }

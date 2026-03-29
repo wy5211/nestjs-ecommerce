@@ -25,7 +25,10 @@ export class CreateUserDto {
    * 密码（必填）
    * 最少8位，必须包含大写字母、小写字母和数字
    */
-  @ApiProperty({ description: '密码（至少8位，含大小写字母和数字）', example: 'Pass1234' })
+  @ApiProperty({
+    description: '密码（至少8位，含大小写字母和数字）',
+    example: 'Pass1234',
+  })
   @IsString({ message: '密码必须是字符串' })
   @MinLength(8, { message: '密码长度不能少于8位' })
   @Matches(/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)/, {
@@ -63,7 +66,11 @@ export class CreateUserDto {
   /**
    * 用户角色（选填，默认 USER）
    */
-  @ApiPropertyOptional({ description: '用户角色', enum: Role, default: Role.USER })
+  @ApiPropertyOptional({
+    description: '用户角色',
+    enum: Role,
+    default: Role.USER,
+  })
   @IsOptional()
   @IsEnum(Role, { message: '角色值无效，可选值为：USER、ADMIN、EDITOR' })
   role?: Role;

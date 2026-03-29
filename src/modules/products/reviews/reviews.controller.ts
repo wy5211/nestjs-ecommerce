@@ -7,10 +7,16 @@ import {
   UseGuards,
   Request,
 } from '@nestjs/common';
-import { ApiTags, ApiOperation, ApiBearerAuth, ApiParam } from '@nestjs/swagger';
+import {
+  ApiTags,
+  ApiOperation,
+  ApiBearerAuth,
+  ApiParam,
+} from '@nestjs/swagger';
 import { ReviewsService } from './reviews.service.js';
 import { CreateReviewDto } from './dto/create-review.dto.js';
 import { JwtAuthGuard } from '../../../common/guards/jwt-auth.guard.js';
+import { JwtPayload } from '../../../common/interfaces/jwt-payload.interface.js';
 
 /**
  * 评价控制器
@@ -48,8 +54,8 @@ export class ReviewsController {
   create(
     @Param('productId') productId: string,
     @Body() dto: CreateReviewDto,
-    @Request() req: any,
+    @Request() req: { user: JwtPayload },
   ) {
-    return this.reviewsService.create(productId, dto, req.user.id);
+    return this.reviewsService.create(productId, dto, req.user.sub);
   }
 }

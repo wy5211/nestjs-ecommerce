@@ -15,13 +15,13 @@ import {
   ApiOperation,
   ApiBearerAuth,
   ApiParam,
-  ApiQuery,
 } from '@nestjs/swagger';
 import { ProductsService } from './products.service.js';
 import { CreateProductDto } from './dto/create-product.dto.js';
 import { UpdateProductDto } from './dto/update-product.dto.js';
 import { QueryProductDto } from './dto/query-product.dto.js';
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard.js';
+import { JwtPayload } from '../../common/interfaces/jwt-payload.interface.js';
 
 /**
  * 商品控制器
@@ -62,8 +62,8 @@ export class ProductsController {
   @ApiOperation({ summary: '创建商品' })
   @ApiBearerAuth()
   @UseGuards(JwtAuthGuard)
-  create(@Body() dto: CreateProductDto, @Request() req: any) {
-    return this.productsService.create(dto, req.user.id);
+  create(@Body() dto: CreateProductDto, @Request() req: { user: JwtPayload }) {
+    return this.productsService.create(dto, req.user.sub);
   }
 
   /**
@@ -78,9 +78,9 @@ export class ProductsController {
   update(
     @Param('id') id: string,
     @Body() dto: UpdateProductDto,
-    @Request() req: any,
+    @Request() req: { user: JwtPayload },
   ) {
-    return this.productsService.update(id, dto, req.user.id, req.user.role);
+    return this.productsService.update(id, dto, req.user.sub, req.user.role);
   }
 
   /**
@@ -92,7 +92,7 @@ export class ProductsController {
   @ApiBearerAuth()
   @UseGuards(JwtAuthGuard)
   @ApiParam({ name: 'id', description: '商品 ID' })
-  remove(@Param('id') id: string, @Request() req: any) {
-    return this.productsService.remove(id, req.user.id, req.user.role);
+  remove(@Param('id') id: string, @Request() req: { user: JwtPayload }) {
+    return this.productsService.remove(id, req.user.sub, req.user.role);
   }
 }

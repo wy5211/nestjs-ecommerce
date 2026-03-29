@@ -2,7 +2,6 @@ import {
   Injectable,
   NotFoundException,
   ForbiddenException,
-  ConflictException,
 } from '@nestjs/common';
 import { PrismaService } from '../../prisma/prisma.service.js';
 import { Prisma } from '@prisma/client';
@@ -63,9 +62,7 @@ export class ProductsService {
    */
   async create(dto: CreateProductDto, authorId: string) {
     // 自动生成 slug（如果未提供）
-    const slug = await this.ensureUniqueSlug(
-      this.generateSlug(dto.name),
-    );
+    const slug = await this.ensureUniqueSlug(this.generateSlug(dto.name));
 
     // 构建 SKU 创建数据
     const skuData = dto.skus?.map((sku) => ({
@@ -163,6 +160,7 @@ export class ProductsService {
 
     // 价格区间筛选
     if (minPrice !== undefined || maxPrice !== undefined) {
+      /* eslint-disable @typescript-eslint/no-unsafe-member-access, @typescript-eslint/no-unsafe-assignment */
       const priceFilter: any = {};
       if (minPrice !== undefined) {
         priceFilter.gte = new Prisma.Decimal(minPrice);
@@ -171,6 +169,7 @@ export class ProductsService {
         priceFilter.lte = new Prisma.Decimal(maxPrice);
       }
       where.price = priceFilter;
+      /* eslint-enable @typescript-eslint/no-unsafe-member-access, @typescript-eslint/no-unsafe-assignment */
     }
 
     // 查询总数
@@ -352,7 +351,8 @@ export class ProductsService {
     if (dto.content !== undefined) updateData.content = dto.content;
     if (dto.coverImage !== undefined) updateData.coverImage = dto.coverImage;
     if (dto.images !== undefined) updateData.images = dto.images;
-    if (dto.price !== undefined) updateData.price = new Prisma.Decimal(dto.price);
+    if (dto.price !== undefined)
+      updateData.price = new Prisma.Decimal(dto.price);
     if (dto.status !== undefined) updateData.status = dto.status;
     if (dto.sort !== undefined) updateData.sort = dto.sort;
 

@@ -44,9 +44,10 @@ interface ResponseData<T> {
  * app.useGlobalInterceptors(new TransformInterceptor());
  */
 @Injectable()
-export class TransformInterceptor<T>
-  implements NestInterceptor<T, ResponseData<T>>
-{
+export class TransformInterceptor<T> implements NestInterceptor<
+  T,
+  ResponseData<T>
+> {
   intercept(
     context: ExecutionContext,
     next: CallHandler<T>,

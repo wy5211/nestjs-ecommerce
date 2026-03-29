@@ -102,14 +102,18 @@ async function main() {
   // ============================================
   // Create sample products with SKUs
   // ============================================
-  const product1 = await prisma.product.create({
+  await prisma.product.create({
     data: {
       name: 'iPhone 15 Pro Max',
       slug: 'iphone-15-pro-max',
       description: 'Apple iPhone 15 Pro Max 智能手机',
-      content: '<p>Apple iPhone 15 Pro Max，搭载 A17 Pro 芯片，钛金属设计。</p>',
+      content:
+        '<p>Apple iPhone 15 Pro Max，搭载 A17 Pro 芯片，钛金属设计。</p>',
       coverImage: '/uploads/images/iphone15promax.jpg',
-      images: ['/uploads/images/iphone15promax-1.jpg', '/uploads/images/iphone15promax-2.jpg'],
+      images: [
+        '/uploads/images/iphone15promax-1.jpg',
+        '/uploads/images/iphone15promax-2.jpg',
+      ],
       price: 9999.0,
       status: true,
       sort: 1,
@@ -146,12 +150,13 @@ async function main() {
     },
   });
 
-  const product2 = await prisma.product.create({
+  await prisma.product.create({
     data: {
       name: 'MacBook Pro 16 寸',
       slug: 'macbook-pro-16',
       description: 'Apple MacBook Pro 16 英寸笔记本电脑',
-      content: '<p>MacBook Pro 16 英寸，M3 Pro/Max 芯片，Liquid Retina XDR 显示屏。</p>',
+      content:
+        '<p>MacBook Pro 16 英寸，M3 Pro/Max 芯片，Liquid Retina XDR 显示屏。</p>',
       coverImage: '/uploads/images/macbookpro16.jpg',
       images: ['/uploads/images/macbookpro16-1.jpg'],
       price: 19999.0,
@@ -183,7 +188,7 @@ async function main() {
     },
   });
 
-  const product3 = await prisma.product.create({
+  await prisma.product.create({
     data: {
       name: 'AirPods Pro 2',
       slug: 'airpods-pro-2',

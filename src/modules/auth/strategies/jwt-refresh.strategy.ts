@@ -43,11 +43,12 @@ export class JwtRefreshStrategy extends PassportStrategy(
    * @param payload JWT 解码后的负载
    */
   async validate(req: Request, payload: RefreshTokenPayload) {
-    const refreshToken = req.body?.refreshToken;
+    const refreshToken = (req.body as Record<string, string> | undefined)
+      ?.refreshToken;
 
     // 在数据库中查找该 refresh token 记录
     const tokenRecord = await this.prisma.refreshToken.findUnique({
-      where: { token: refreshToken },
+      where: { token: refreshToken ?? '' },
     });
 
     // Token 不存在、已吊销或已过期，则拒绝访问

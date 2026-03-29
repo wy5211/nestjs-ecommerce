@@ -37,7 +37,9 @@ export class LoggingInterceptor implements NestInterceptor {
     return next.handle().pipe(
       tap({
         next: () => {
-          const response = context.switchToHttp().getResponse();
+          const response = context
+            .switchToHttp()
+            .getResponse<{ statusCode: number }>();
           const { statusCode } = response;
           const duration = Date.now() - startTime;
 
@@ -45,12 +47,16 @@ export class LoggingInterceptor implements NestInterceptor {
             `${method} ${url} -> ${statusCode} (${duration}ms) - ${userAgent}`,
           );
         },
-        error: (error) => {
+        error: (error: unknown) => {
           const duration = Date.now() - startTime;
-          const statusCode = error.status || 500;
-
+          const statusCode =
+            error instanceof Error && 'status' in error
+              ? (error as { status: number }).status
+              : 500;
+          const message =
+            error instanceof Error ? error.message : String(error);
           this.logger.error(
-            `${method} ${url} -> ${statusCode} (${duration}ms) - ${error.message}`,
+            `${method} ${url} -> ${statusCode} (${duration}ms) - ${message}`,
           );
         },
       }),

@@ -115,7 +115,8 @@ export class AuthService {
     const tokens = await this.generateTokens(user.id, user.email, user.role);
 
     // 返回用户信息（不含密码）
-    const { password: _, ...userWithoutPassword } = user;
+
+    const { password: _password, ...userWithoutPassword } = user;
     return {
       user: userWithoutPassword,
       ...tokens,
@@ -298,13 +299,13 @@ export class AuthService {
     // 签发 Access Token
     const accessToken = this.jwtService.sign(accessPayload, {
       secret: this.configService.get<string>('jwt.accessSecret'),
-      expiresIn: accessExpiration as any,
+      expiresIn: accessExpiration,
     });
 
     // 签发 Refresh Token
     const refreshToken = this.jwtService.sign(refreshPayload, {
       secret: this.configService.get<string>('jwt.refreshSecret'),
-      expiresIn: refreshExpiration as any,
+      expiresIn: refreshExpiration,
     });
 
     // 计算过期时间
