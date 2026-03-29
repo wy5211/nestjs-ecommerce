@@ -1,0 +1,388 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ============================================
+// 枚举类型
+// ============================================
+
+enum Role {
+  USER
+  ADMIN
+  EDITOR
+}
+
+enum OrderStatus {
+  PENDING        // 待支付
+  PAID           // 已支付
+  SHIPPED        // 已发货
+  DELIVERED      // 已收货
+  CANCELLED      // 已取消
+  REFUND_PENDING // 退款中
+  REFUNDED       // 已退款
+}
+
+enum PaymentMethod {
+  ALIPAY
+  WECHAT
+  BANK_CARD
+  CREDIT_CARD
+}
+
+// ============================================
+// 用户与认证
+// ============================================
+
+model User {
+  id            String    @id @default(uuid())
+  email         String    @unique
+  password      String
+  name          String?
+  phone         String?   @unique
+  avatar        String?
+  role          Role      @default(USER)
+  isActive      Boolean   @default(true)
+
+  // 关联
+  products      Product[]
+  orders        Order[]
+  cart          Cart?
+  reviews       Review[]
+  uploads       Upload[]
+  refreshTokens RefreshToken[]
+  addresses     Address[]
+
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  deletedAt     DateTime?
+
+  @@map("users")
+}
+
+model RefreshToken {
+  id        String   @id @default(uuid())
+  token     String   @unique
+  userId    String
+  expiresAt DateTime
+  isRevoked Boolean  @default(false)
+
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+  @@map("refresh_tokens")
+}
+
+model Address {
+  id          String  @id @default(uuid())
+  userId      String
+  receiver    String  // 收件人
+  phone       String  // 手机号
+  province    String
+  city        String
+  district    String  // 区/县
+  detail      String  // 详细地址
+  isDefault   Boolean @default(false)
+
+  user        User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([userId])
+  @@map("addresses")
+}
+
+// ============================================
+// 商品体系（SPU/SKU）
+// ============================================
+
+model Category {
+  id          String    @id @default(uuid())
+  name        String    @unique
+  slug        String    @unique
+  description String?
+  icon        String?
+  sort        Int       @default(0)
+  isActive    Boolean   @default(true)
+
+  parentId    String?
+  parent      Category? @relation("CategoryTree", fields: [parentId], references: [id])
+  children    Category[] @relation("CategoryTree")
+
+  products    Product[]
+
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  deletedAt   DateTime?
+
+  @@map("categories")
+}
+
+model Tag {
+  id        String   @id @default(uuid())
+  name      String   @unique
+  slug      String   @unique
+
+  products  Product[]  @relation("ProductTags")
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("tags")
+}
+
+model Product {
+  id          String      @id @default(uuid())
+  name        String
+  slug        String      @unique
+  description String?
+  content     String?     // 详情（富文本）
+  coverImage  String?
+  images      String[]    // 图片URL数组
+  price       Decimal     @db.Decimal(10, 2)   // 最低价（展示用）
+  status      Boolean     @default(true)
+  sort        Int         @default(0)
+
+  // SPU 关联
+  categoryId  String
+  category    Category    @relation(fields: [categoryId], references: [id])
+  tags        Tag[]       @relation("ProductTags")
+  skus        Sku[]
+  reviews     Review[]
+
+  // 统计
+  viewCount   Int         @default(0)
+  salesCount  Int         @default(0)
+
+  authorId    String
+  author      User        @relation(fields: [authorId], references: [id])
+
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+  deletedAt   DateTime?
+
+  @@index([categoryId])
+  @@index([authorId])
+  @@map("products")
+}
+
+model Sku {
+  id        String   @id @default(uuid())
+  productId String
+  product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  skuCode   String   @unique     // SKU 编码
+  name      String               // 规格名称，如"红色-XL"
+  price     Decimal  @db.Decimal(10, 2)
+  stock     Int      @default(0)
+  image     String?               // 规格图片
+  attrs     Json                  // 规格属性，如 {"color":"红色","size":"XL"}
+
+  orderItems OrderItem[]
+  cartItems  CartItem[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([productId])
+  @@map("skus")
+}
+
+// ============================================
+// 订单系统
+// ============================================
+
+model Order {
+  id            String       @id @default(uuid())
+  orderNo       String       @unique // 订单编号
+  userId        String
+  user          User         @relation(fields: [userId], references: [id])
+
+  status        OrderStatus  @default(PENDING)
+  totalAmount   Decimal      @db.Decimal(10, 2)
+  payAmount     Decimal      @db.Decimal(10, 2)
+  freightAmount Decimal      @default(0) @db.Decimal(10, 2)
+  discountAmount Decimal     @default(0) @db.Decimal(10, 2)
+
+  paymentMethod PaymentMethod?
+  paidAt        DateTime?
+  shippedAt     DateTime?
+  deliveredAt   DateTime?
+  cancelledAt   DateTime?
+
+  // 收货地址快照
+  receiverName  String?
+  receiverPhone String?
+  receiverAddress String?
+
+  // 物流
+  shippingNo    String?     // 物流单号
+  shippingCompany String?   // 物流公司
+
+  remark        String?    // 买家备注
+  adminRemark   String?    // 管理员备注
+
+  items         OrderItem[]
+  statusLogs    OrderStatusLog[]
+
+  cancelReason  String?
+
+  createdAt     DateTime     @default(now())
+  updatedAt     DateTime     @updatedAt
+
+  @@index([userId])
+  @@index([status])
+  @@map("orders")
+}
+
+model OrderItem {
+  id          String  @id @default(uuid())
+  orderId     String
+  order       Order   @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  skuId       String
+  sku         Sku     @relation(fields: [skuId], references: [id])
+
+  productName String  // 商品名快照
+  skuName     String  // 规格名快照
+  skuImage    String? // 规格图快照
+  price       Decimal @db.Decimal(10, 2) // 单价快照
+  quantity    Int
+
+  createdAt   DateTime @default(now())
+
+  @@index([orderId])
+  @@map("order_items")
+}
+
+model OrderStatusLog {
+  id        String      @id @default(uuid())
+  orderId   String
+  order     Order       @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  fromStatus OrderStatus?
+  toStatus   OrderStatus
+  operatorId String?     // 操作人
+  remark     String?     // 备注
+
+  createdAt DateTime    @default(now())
+
+  @@index([orderId])
+  @@map("order_status_logs")
+}
+
+// ============================================
+// 购物车
+// ============================================
+
+model Cart {
+  id        String      @id @default(uuid())
+  userId    String      @unique
+  user      User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  items     CartItem[]
+
+  createdAt DateTime    @default(now())
+  updatedAt DateTime    @updatedAt
+
+  @@map("carts")
+}
+
+model CartItem {
+  id        String  @id @default(uuid())
+  cartId    String
+  cart      Cart    @relation(fields: [cartId], references: [id], onDelete: Cascade)
+
+  skuId     String
+  sku       Sku     @relation(fields: [skuId], references: [id])
+  quantity  Int
+
+  selected  Boolean @default(true)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([cartId, skuId])
+  @@map("cart_items")
+}
+
+// ============================================
+// 评价
+// ============================================
+
+model Review {
+  id        String   @id @default(uuid())
+  productId String
+  product   Product  @relation(fields: [productId], references: [id])
+  userId    String
+  user      User     @relation(fields: [userId], references: [id])
+
+  orderId   String   // 哪个订单的评价
+  rating    Int      // 1-5 星
+  content   String
+  images    String[]
+
+  isAnonymous Boolean @default(false)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([productId])
+  @@index([userId])
+  @@map("reviews")
+}
+
+// ============================================
+// 文件上传
+// ============================================
+
+model Upload {
+  id         String   @id @default(uuid())
+  filename   String
+  originalName String
+  mimeType   String
+  size       Int
+  path       String
+  url        String
+  uploadHash String?  // 文件哈希（用于秒传）
+
+  userId     String?
+  user       User?    @relation(fields: [userId], references: [id])
+
+  createdAt  DateTime @default(now())
+
+  @@index([uploadHash])
+  @@map("uploads")
+}
+
+model UploadChunk {
+  id          String   @id @default(uuid())
+  fileHash    String   // 整个文件的哈希
+  chunkIndex  Int      // 分片索引
+  totalChunks Int      // 总分片数
+  chunkPath   String   // 分片存储路径
+  isCompleted Boolean  @default(false)
+
+  filename    String   // 原始文件名
+  mimeType    String
+  fileSize    Int      // 总文件大小
+
+  createdAt   DateTime @default(now())
+
+  @@unique([fileHash, chunkIndex])
+  @@index([fileHash])
+  @@map("upload_chunks")
+}
+
+// ============================================
+// 多对多关联表（隐式）
+// ============================================
+
+// Product ↔ Tag 通过 Prisma 隐式多对多实现，无需手动建表
